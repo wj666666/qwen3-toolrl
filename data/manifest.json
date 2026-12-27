@@ -1,0 +1,290 @@
+{
+  "sources": {
+    "gdpo": "4ad86b4fbfc5db594f3a2750ff9c39fdc8ee6115",
+    "toolrl": "8cee13ec0ca72f0461da372a93a6fd8140dbb840",
+    "parquet": {
+      "train.parquet": "f2e728ad4a379550887711870db5f97154a0ecc45efbe5d43db8a99dc3b9e1c8",
+      "test.parquet": "f7f300ebe755fd04985c83e18097d5a94a08619d72809fe06128ed3f00da7554"
+    },
+    "tokenizer": {
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+    },
+    "models": {
+      "0.6B": {
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "config": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "weights": {
+          "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      },
+      "1.7B": {
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "config": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+        "weights": {
+          "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+          "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+          "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+        }
+      }
+    }
+  },
+  "seed": 42,
+  "max_input": 2048,
+  "enable_thinking": true,
+  "files": {
+    "train.parquet": {
+      "fields": [
+        "data_source",
+        "prompt",
+        "ability",
+        "reward_model",
+        "extra_info"
+      ],
+      "example": {
+        "data_source": "rlla",
+        "prompt": [
+          {
+            "content": "You are a helpful multi-turn dialogue assistant capable of leveraging tool calls to solve user tasks and provide structured chat responses.\n\n**Available Tools**\nIn your response, you can use the following tools:\n1. Name: checkMembership\nDescription: Check if a person is a member of the library and has access to the library services\nParameters: {\"user_id\": {\"description\": \"The unique identifier of the library user (e.g., library card number, username)\", \"type\": \"string\", \"default\": \"\"}, \"pin\": {\"description\": \"The personal identification number of the library user\", \"type\": \"string\", \"default\": \"\"}}\n2. Name: logAccessEvent\nDescription: Log an access event within the library for auditing and security purposes\nParameters: {\"user_id\": {\"description\": \"The unique identifier of the library user (e.g., library card number, username)\", \"type\": \"string\", \"default\": \"\"}, \"event_type\": {\"description\": \"The type of access event (e.g., entry, exit, resource access)\", \"type\": \"string\", \"default\": \"\"}}\n3. Name: authorizeEntry\nDescription: Authorize entry of a person into the library premises\nParameters: {\"user_id\": {\"description\": \"The unique identifier of the library user (e.g., library card number, username)\", \"type\": \"string\", \"default\": \"\"}, \"pin\": {\"description\": \"The personal identification number of the library user\", \"type\": \"string\", \"default\": \"\"}}\n4. Name: getLibraryAccessControl\nDescription: Check the access control settings in a library\nParameters: {\"library_name\": {\"description\": \"The name of the library you want to check the access control\", \"type\": \"string\", \"default\": \"\"}, \"user_id\": {\"description\": \"The ID of the user requesting access control information\", \"type\": \"string\", \"default\": \"\"}, \"time_of_day\": {\"description\": \"Specify a time of day for access control (e.g., morning, afternoon, evening)\", \"type\": \"string\", \"default\": \"\"}}\n\n**Steps for Each Turn**\n1. **Think:** Recall relevant context and analyze the current user goal.\n2. **Decide on Tool Usage:** If a tool is needed, specify the tool and its parameters.\n3. **Respond Appropriately:** If a response is needed, generate one while maintaining consistency across user queries.\n\n**Output Format**\n```plaintext\n<think> Your thoughts and reasoning </think>\n<tool_call>\n{\"name\": \"Tool name\", \"parameters\": {\"Parameter name\": \"Parameter content\", \"... ...\": \"... ...\"}}\n{\"name\": \"... ...\", \"parameters\": {\"... ...\": \"... ...\", \"... ...\": \"... ...\"}}\n...\n</tool_call>\n<response> AI's final response </response>\n```\n\n**Important Notes**\n1. You must always include the `<think>` field to outline your reasoning. Provide at least one of `<tool_call>` or `<response>`. Decide whether to use `<tool_call>` (possibly multiple times), `<response>`, or both.\n2. You can invoke multiple tool calls simultaneously in the `<tool_call>` fields. Each tool call should be a JSON object with a \"name\" field and an \"parameters\" field containing a dictionary of parameters. If no parameters are needed, leave the \"parameters\" field an empty dictionary.\n3. Refer to the previous dialogue records in the history, including the user's queries, previous `<tool_call>`, `<response>`, and any tool feedback noted as `<obs>` (if exists).",
+            "role": "system"
+          },
+          {
+            "content": "**Dialogue Records History**\n<user> I need to make sure my library visit is smooth. Could you check if I'm a member, authorize my entry, log the access, and also verify the access control settings at the Main Library for the afternoon? </user>",
+            "role": "user"
+          }
+        ],
+        "ability": "math",
+        "reward_model": {
+          "ground_truth": "<think> I should directly respond to the user's need. </think>\n<response> Based on your request, we need to call four functions: `checkMembership`, `authorizeEntry`, `logAccessEvent`, and `getLibraryAccessControl`. Let's examine what information we have and what we are missing for each function.\n1. **checkMembership**\n   - Required arguments: `user_id`, `pin`\n   - Provided: None\n2. **authorizeEntry**\n   - Required arguments: `user_id`, `pin`\n   - Provided: None\n3. **logAccessEvent**\n   - Required arguments: `user_id`, `event_type`\n   - Provided: None\n4. **getLibraryAccessControl**\n   - Required arguments: `library_name`, `user_id`\n   - Provided: `library_name` (implied as \"Main Library\"), `time_of_day` (implied as \"afternoon\")\n   - Missing: `user_id`\nThe query doesn't provide the necessary arguments; `user_id` is missing for all functions, and `pin` is additionally missing for `checkMembership` and `authorizeEntry`, while `event_type` is missing for `logAccessEvent`.\nHere is what you need to provide:\n- `user_id`\n- `pin`\n- `event_type` (specify whether it's \"entry\", \"exit\", or \"resource access\") </response>",
+          "style": "rule"
+        },
+        "extra_info": {
+          "index": 0,
+          "input": "**Dialogue Records History**\n<user> I need to make sure my library visit is smooth. Could you check if I'm a member, authorize my entry, log the access, and also verify the access control settings at the Main Library for the afternoon? </user>",
+          "instruction": "You are a helpful multi-turn dialogue assistant capable of leveraging tool calls to solve user tasks and provide structured chat responses.\n\n**Available Tools**\nIn your response, you can use the following tools:\n1. Name: checkMembership\nDescription: Check if a person is a member of the library and has access to the library services\nParameters: {\"user_id\": {\"description\": \"The unique identifier of the library user (e.g., library card number, username)\", \"type\": \"string\", \"default\": \"\"}, \"pin\": {\"description\": \"The personal identification number of the library user\", \"type\": \"string\", \"default\": \"\"}}\n2. Name: logAccessEvent\nDescription: Log an access event within the library for auditing and security purposes\nParameters: {\"user_id\": {\"description\": \"The unique identifier of the library user (e.g., library card number, username)\", \"type\": \"string\", \"default\": \"\"}, \"event_type\": {\"description\": \"The type of access event (e.g., entry, exit, resource access)\", \"type\": \"string\", \"default\": \"\"}}\n3. Name: authorizeEntry\nDescription: Authorize entry of a person into the library premises\nParameters: {\"user_id\": {\"description\": \"The unique identifier of the library user (e.g., library card number, username)\", \"type\": \"string\", \"default\": \"\"}, \"pin\": {\"description\": \"The personal identification number of the library user\", \"type\": \"string\", \"default\": \"\"}}\n4. Name: getLibraryAccessControl\nDescription: Check the access control settings in a library\nParameters: {\"library_name\": {\"description\": \"The name of the library you want to check the access control\", \"type\": \"string\", \"default\": \"\"}, \"user_id\": {\"description\": \"The ID of the user requesting access control information\", \"type\": \"string\", \"default\": \"\"}, \"time_of_day\": {\"description\": \"Specify a time of day for access control (e.g., morning, afternoon, evening)\", \"type\": \"string\", \"default\": \"\"}}\n\n**Steps for Each Turn**\n1. **Think:** Recall relevant context and analyze the current user goal.\n2. **Decide on Tool Usage:** If a tool is needed, specify the tool and its parameters.\n3. **Respond Appropriately:** If a response is needed, generate one while maintaining consistency across user queries.\n\n**Output Format**\n```plaintext\n<think> Your thoughts and reasoning </think>\n<tool_call>\n{\"name\": \"Tool name\", \"parameters\": {\"Parameter name\": \"Parameter content\", \"... ...\": \"... ...\"}}\n{\"name\": \"... ...\", \"parameters\": {\"... ...\": \"... ...\", \"... ...\": \"... ...\"}}\n...\n</tool_call>\n<response> AI's final response </response>\n```\n\n**Important Notes**\n1. You must always include the `<think>` field to outline your reasoning. Provide at least one of `<tool_call>` or `<response>`. Decide whether to use `<tool_call>` (possibly multiple times), `<response>`, or both.\n2. You can invoke multiple tool calls simultaneously in the `<tool_call>` fields. Each tool call should be a JSON object with a \"name\" field and an \"parameters\" field containing a dictionary of parameters. If no parameters are needed, leave the \"parameters\" field an empty dictionary.\n3. Refer to the previous dialogue records in the history, including the user's queries, previous `<tool_call>`, `<response>`, and any tool feedback noted as `<obs>` (if exists).",
+          "output": "<think> I should directly respond to the user's need. </think>\n<response> Based on your request, we need to call four functions: `checkMembership`, `authorizeEntry`, `logAccessEvent`, and `getLibraryAccessControl`. Let's examine what information we have and what we are missing for each function.\n1. **checkMembership**\n   - Required arguments: `user_id`, `pin`\n   - Provided: None\n2. **authorizeEntry**\n   - Required arguments: `user_id`, `pin`\n   - Provided: None\n3. **logAccessEvent**\n   - Required arguments: `user_id`, `event_type`\n   - Provided: None\n4. **getLibraryAccessControl**\n   - Required arguments: `library_name`, `user_id`\n   - Provided: `library_name` (implied as \"Main Library\"), `time_of_day` (implied as \"afternoon\")\n   - Missing: `user_id`\nThe query doesn't provide the necessary arguments; `user_id` is missing for all functions, and `pin` is additionally missing for `checkMembership` and `authorizeEntry`, while `event_type` is missing for `logAccessEvent`.\nHere is what you need to provide:\n- `user_id`\n- `pin`\n- `event_type` (specify whether it's \"entry\", \"exit\", or \"resource access\") </response>",
+          "split": "train"
+        }
+      },
+      "before": 3920,
+      "p95": 1348,
+      "maximum": 4283,
+      "too_long": 19,
+      "invalid_labels": [
+        {
+          "row": 2731,
+          "reason": "invalid_schema",
+          "empty_names": 4
+        }
+      ],
+      "after_length": {
+        "total": 3900,
+        "none": 458,
+        "single": 1783,
+        "multi": 1659
+      }
+    },
+    "test.parquet": {
+      "fields": [
+        "data_source",
+        "prompt",
+        "ability",
+        "reward_model",
+        "extra_info"
+      ],
+      "example": {
+        "data_source": "rlla",
+        "prompt": [
+          {
+            "content": "You are a helpful multi-turn dialogue assistant capable of leveraging tool calls to solve user tasks and provide structured chat responses.\n\n**Available Tools**\nIn your response, you can use the following tools:\n1. Name: GetPowerBINews\nDescription: Retrieve news related to Power BI.\nParameters: {\"page\": {\"description\": \"The page number to retrieve.\", \"type\": \"int\", \"default\": \"\"}}\n2. Name: SingleOffer\nDescription: API that retrieves information for a single offer from Avito\nParameters: {\"singleav\": {\"description\": \"The URL of the Avito offer to retrieve information for\", \"type\": \"string\", \"default\": \"https://www.avito.ma/fr/autre_secteur/maisons_et_villas/Villa_OCP_4_faces_sur_550_metre_de_terrain_49107436.htm\"}}\n3. Name: Domain WHOIS Lookup API\nDescription: Retrieves WHOIS information for a given domain name.\nParameters: {\"domain_name\": {\"description\": \"The domain name for which you would like to retrieve WHOIS details.\", \"type\": \"string\", \"default\": \"\"}}\n4. Name: GetNews\nDescription: Retrieve Azure news articles\nParameters: {\"page\": {\"description\": \"The page number of news articles to retrieve\", \"type\": \"int\", \"default\": \"\"}}\n\n**Steps for Each Turn**\n1. **Think:** Recall relevant context and analyze the current user goal.\n2. **Decide on Tool Usage:** If a tool is needed, specify the tool and its parameters.\n3. **Respond Appropriately:** If a response is needed, generate one while maintaining consistency across user queries.\n\n**Output Format**\n```plaintext\n<think> Your thoughts and reasoning </think>\n<tool_call>\n{\"name\": \"Tool name\", \"parameters\": {\"Parameter name\": \"Parameter content\", \"... ...\": \"... ...\"}}\n{\"name\": \"... ...\", \"parameters\": {\"... ...\": \"... ...\", \"... ...\": \"... ...\"}}\n...\n</tool_call>\n<response> AI's final response </response>\n```\n\n**Important Notes**\n1. You must always include the `<think>` field to outline your reasoning. Provide at least one of `<tool_call>` or `<response>`. Decide whether to use `<tool_call>` (possibly multiple times), `<response>`, or both.\n2. You can invoke multiple tool calls simultaneously in the `<tool_call>` fields. Each tool call should be a JSON object with a \"name\" field and an \"parameters\" field containing a dictionary of parameters. If no parameters are needed, leave the \"parameters\" field an empty dictionary.\n3. Refer to the previous dialogue records in the history, including the user's queries, previous `<tool_call>`, `<response>`, and any tool feedback noted as `<obs>` (if exists).",
+            "role": "system"
+          },
+          {
+            "content": "**Dialogue Records History**\n<user> Hey, I'm looking to stay current on Azure services. Could you fetch the latest news on that topic for me? </user>",
+            "role": "user"
+          }
+        ],
+        "ability": "math",
+        "reward_model": {
+          "ground_truth": "<think> I should use the appropriate tool with proper parameters to respond to the user's need. </think>\n<tool_call>\n{\"name\": \"GetNews\", \"parameters\": {\"page\": \"1\"}}\n</tool_call>",
+          "style": "rule"
+        },
+        "extra_info": {
+          "index": 0,
+          "input": "**Dialogue Records History**\n<user> Hey, I'm looking to stay current on Azure services. Could you fetch the latest news on that topic for me? </user>",
+          "instruction": "You are a helpful multi-turn dialogue assistant capable of leveraging tool calls to solve user tasks and provide structured chat responses.\n\n**Available Tools**\nIn your response, you can use the following tools:\n1. Name: GetPowerBINews\nDescription: Retrieve news related to Power BI.\nParameters: {\"page\": {\"description\": \"The page number to retrieve.\", \"type\": \"int\", \"default\": \"\"}}\n2. Name: SingleOffer\nDescription: API that retrieves information for a single offer from Avito\nParameters: {\"singleav\": {\"description\": \"The URL of the Avito offer to retrieve information for\", \"type\": \"string\", \"default\": \"https://www.avito.ma/fr/autre_secteur/maisons_et_villas/Villa_OCP_4_faces_sur_550_metre_de_terrain_49107436.htm\"}}\n3. Name: Domain WHOIS Lookup API\nDescription: Retrieves WHOIS information for a given domain name.\nParameters: {\"domain_name\": {\"description\": \"The domain name for which you would like to retrieve WHOIS details.\", \"type\": \"string\", \"default\": \"\"}}\n4. Name: GetNews\nDescription: Retrieve Azure news articles\nParameters: {\"page\": {\"description\": \"The page number of news articles to retrieve\", \"type\": \"int\", \"default\": \"\"}}\n\n**Steps for Each Turn**\n1. **Think:** Recall relevant context and analyze the current user goal.\n2. **Decide on Tool Usage:** If a tool is needed, specify the tool and its parameters.\n3. **Respond Appropriately:** If a response is needed, generate one while maintaining consistency across user queries.\n\n**Output Format**\n```plaintext\n<think> Your thoughts and reasoning </think>\n<tool_call>\n{\"name\": \"Tool name\", \"parameters\": {\"Parameter name\": \"Parameter content\", \"... ...\": \"... ...\"}}\n{\"name\": \"... ...\", \"parameters\": {\"... ...\": \"... ...\", \"... ...\": \"... ...\"}}\n...\n</tool_call>\n<response> AI's final response </response>\n```\n\n**Important Notes**\n1. You must always include the `<think>` field to outline your reasoning. Provide at least one of `<tool_call>` or `<response>`. Decide whether to use `<tool_call>` (possibly multiple times), `<response>`, or both.\n2. You can invoke multiple tool calls simultaneously in the `<tool_call>` fields. Each tool call should be a JSON object with a \"name\" field and an \"parameters\" field containing a dictionary of parameters. If no parameters are needed, leave the \"parameters\" field an empty dictionary.\n3. Refer to the previous dialogue records in the history, including the user's queries, previous `<tool_call>`, `<response>`, and any tool feedback noted as `<obs>` (if exists).",
+          "output": "<think> I should use the appropriate tool with proper parameters to respond to the user's need. </think>\n<tool_call>\n{\"name\": \"GetNews\", \"parameters\": {\"page\": \"1\"}}\n</tool_call>",
+          "split": "test"
+        }
+      },
+      "before": 80,
+      "p95": 1261,
+      "maximum": 2143,
+      "too_long": 1,
+      "invalid_labels": [],
+      "after_length": {
+        "total": 79,
+        "none": 8,
+        "single": 36,
+        "multi": 35
+      }
+    }
+  },
+  "duplicates": [
+    {
+      "id": "07ebd49ef6dd7eab4a32ec2dc579992711a5dc51bd5e98428d4b5a01788e4c92",
+      "locations": [
+        [
+          "train.parquet",
+          107
+        ],
+        [
+          "train.parquet",
+          2404
+        ]
+      ],
+      "distinct_labels": 1
+    },
+    {
+      "id": "506b804b5b376d9feceea78d328810a9de5cd455e251f14ec8505b68caf2f6a2",
+      "locations": [
+        [
+          "train.parquet",
+          486
+        ],
+        [
+          "train.parquet",
+          1060
+        ]
+      ],
+      "distinct_labels": 1
+    },
+    {
+      "id": "459dee6f20aab4138bec198a2028e62186b124d7787e43fc01f97d137077d222",
+      "locations": [
+        [
+          "train.parquet",
+          527
+        ],
+        [
+          "train.parquet",
+          3814
+        ]
+      ],
+      "distinct_labels": 1
+    },
+    {
+      "id": "4e8adec21cf837a00cfe2a0fcf814e2000cfae1256c2622e216ed6d4f5f54137",
+      "locations": [
+        [
+          "train.parquet",
+          567
+        ],
+        [
+          "train.parquet",
+          2342
+        ]
+      ],
+      "distinct_labels": 1
+    },
+    {
+      "id": "24a16ac50622ff247c5eb0fc71691834bd60abf96e2dff4e1c7bb2cd95c7bb62",
+      "locations": [
+        [
+          "train.parquet",
+          988
+        ],
+        [
+          "train.parquet",
+          2538
+        ]
+      ],
+      "distinct_labels": 1
+    },
+    {
+      "id": "4ce78b6e17c3845f1b91f28626355e07553a246182d2589135ebc0a0d32c9612",
+      "locations": [
+        [
+          "train.parquet",
+          2002
+        ],
+        [
+          "train.parquet",
+          2651
+        ]
+      ],
+      "distinct_labels": 1
+    },
+    {
+      "id": "ca5d39d4576a4e1a6e271d317dbd479e477dcb038aca9f94a9f4f52057037d6b",
+      "locations": [
+        [
+          "train.parquet",
+          2153
+        ],
+        [
+          "train.parquet",
+          3508
+        ],
+        [
+          "train.parquet",
+          3523
+        ]
+      ],
+      "distinct_labels": 1
+    },
+    {
+      "id": "de64072908e9c3e669b5326045ef9284b4cccfeec5d259c4008753f3ba54eeec",
+      "locations": [
+        [
+          "train.parquet",
+          3039
+        ],
+        [
+          "train.parquet",
+          3104
+        ]
+      ],
+      "distinct_labels": 1
+    }
+  ],
+  "splits": {
+    "train": {
+      "total": 3502,
+      "none": 406,
+      "single": 1609,
+      "multi": 1487
+    },
+    "val": {
+      "total": 389,
+      "none": 52,
+      "single": 168,
+      "multi": 169
+    },
+    "test": {
+      "total": 79,
+      "none": 8,
+      "single": 36,
+      "multi": 35
+    }
+  },
+  "ordered_ids": [],
+  "steps": 125,
+  "draws": 4000,
+  "repeats": 498,
+  "occurrences": {
+    "2": 498,
+    "1": 3004
+  },
+  "prompt_tail": "if the ZIP code \"94103\" has specific area boundaries. Can we proceed with this? </user><|im_end|>\n<|im_start|>assistant\n",
+  "sha256": {
+    "splits.json": "51ddb19b106d69b800c2e029f993b4fd9fabe9c08412526088ff2911db138c98",
+    "order.json": "85dfd41f988fa40a498a4b079471817202248c6cec077e6134ed39adc2e1fdd1",
+    "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "pilot_prompt.txt": "5827dee15a67a32bb13f6ecc49720e2c13b24ae709b725e9f9e42f96e21617b3",
+    "train.jsonl": "d116d133d7e7566fe7bc94fbb3ec04bb619b09dc188e943dbf3256ce9fb38057",
+    "val.jsonl": "7918d3dad64d88a6f70c004f4fb929e379cf197f584c11d103fd132e88490f6d",
+    "test.jsonl": "b429af0893e8192fdb27b7cfd373e1fa78e4adc9ca19684d21b7f39c272b2d29"
+  }
+}

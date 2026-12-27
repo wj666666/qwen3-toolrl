@@ -1,0 +1,13 @@
+{
+  "seed": 42, "questions": 32, "samples": 4, "pilot_questions": 256,
+  "max_input": 2048, "max_output": 1024, "enable_thinking": true,
+  "temperature": 1.0, "top_p": 1.0, "top_k": -1,
+  "epsilon": 1e-6, "std_correction": 1, "batch_unit": "response",
+  "steps": 125, "validate_every": 25, "audit_step": 10,
+  "mini_questions": 16, "micro_responses": 2, "ppo_epochs": 1,
+  "lr": 1e-6, "clip": 0.2, "grad_clip": 1.0,
+  "optimizer": "AdamW", "weight_decay": 0.01, "kl": 0, "entropy": 0,
+  "reduction": "token_mean", "dtype": "bfloat16", "gradient_checkpointing": true,
+  "max_num_seqs": 32, "gpu_memory_utilization": 0.28,
+  "bootstrap": 10000
+}

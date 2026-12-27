@@ -1,0 +1,4 @@
+-r requirements.in
+vllm==0.10.2
+torch==2.8.0
+openai==1.109.1
